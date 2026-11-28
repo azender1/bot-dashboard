@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BearPath Demand Metrics</title>
+<style>
+:root{color-scheme:dark;--bg:#070b10;--card:#101720;--line:#223144;--text:#eef5fc;--muted:#8ca0b5;--bad:#ff5e6c;--gold:#ffd166}
+*{box-sizing:border-box}body{margin:0;background:#070b10;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}.wrap{max-width:1000px;margin:auto;padding:22px 14px 50px}h1{margin-bottom:4px}.sub{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.card span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.card b{display:block;font-size:28px;margin-top:5px}.section{margin-top:22px}.sources{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.refresh{margin-top:14px;padding:10px 14px;border:0;border-radius:10px;background:#7f2530;color:white;font-weight:900;cursor:pointer}@media(max-width:720px){.grid,.sources{grid-template-columns:1fr 1fr}}
+</style></head>
+<body><div class="wrap"><h1>BearPath Demand Metrics</h1><div class="sub">Browser-level experiment metrics. These are not authenticated people; one person can use multiple browsers/devices and privacy tools can suppress counts.</div>
+<div class="grid" id="core"></div>
+<div class="section"><h2>Source-attributed unique browsers</h2><div class="sources" id="sources"></div></div>
+<div class="section"><h2>Price intent</h2><div class="sources" id="price"></div></div>
+<button class="refresh" onclick="load()">REFRESH</button>
+</div>
+<script src="./demand.js"></script><script>
+const core=[
+ ["unique_risk_check","Unique Risk Check browsers"],
+ ["returning_browsers","Returning browsers"],
+ ["ticker_checks","Ticker checks"],
+ ["watchlist_checks","Watchlist checks"],
+ ["unlock_clicks","$9 unlock clicks"],
+ ["social_click","Social tracked clicks"],
+ ["pageviews_risk_check","Risk Check pageviews"],
+ ["return_visit_days","Return-visit days"]
+];
+const src=[["source_unique_x_pick","X picks"],["source_unique_x_result","X results"],["source_unique_st_pick","Stocktwits picks"],["source_unique_st_result","Stocktwits results"]];
+const price=[["price_vote_yes","Yes at $9"],["price_vote_maybe","Maybe"],["price_vote_no","No"]];
+function cards(el,defs,vals){document.getElementById(el).innerHTML=defs.map((d,i)=>'<div class="card"><span>'+d[1]+'</span><b>'+vals[i]+'</b></div>').join("");}
+async function load(){
+  const cv=await Promise.all(core.map(x=>BearPathDemand.get(x[0])));cards("core",core,cv);
+  const sv=await Promise.all(src.map(x=>BearPathDemand.get(x[0])));cards("sources",src,sv);
+  const pv=await Promise.all(price.map(x=>BearPathDemand.get(x[0])));cards("price",price,pv);
+}
+load();
+</script></body></html>
