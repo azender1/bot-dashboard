@@ -7,16 +7,18 @@
 <style>
 :root{color-scheme:dark;--bg:#070b10;--card:#101720;--line:#223144;--text:#eef5fc;--muted:#8ca0b5;--good:#37d67a;--bad:#ff5e6c;--gold:#ffd166;--purple:#c9a7ff}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07101a,#070b10 35%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-.wrap{max-width:860px;margin:auto;padding:24px 14px 50px}.hero,.result,.evidence{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.wrap{max-width:900px;margin:auto;padding:24px 14px 50px}.hero,.result,.evidence,.watchbox,.unlock{background:var(--card);border:1px solid var(--line);border-radius:18px}
 .hero{padding:22px}.brand{font-size:30px;font-weight:900}.brand em{font-style:normal;color:var(--bad)}.kicker{color:var(--gold);font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 h1{font-size:34px;line-height:1.05;margin:8px 0 10px}.sub{color:var(--muted);line-height:1.5;font-size:14px}
-.search{display:flex;gap:8px;margin-top:18px}.search input{flex:1;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px 16px;font-size:18px;text-transform:uppercase}
-.search button,.back{border:0;border-radius:12px;padding:0 18px;font-weight:900;background:var(--bad);color:white;cursor:pointer}.back{display:inline-block;text-decoration:none;padding:10px 14px;background:#192533;margin-top:14px}
+.search{display:flex;gap:8px;margin-top:18px}.search input,.watchbox textarea{flex:1;background:#0a1017;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:14px 16px;font-size:18px;text-transform:uppercase}
+.search button,.watchbtn,.back,.unlockBtn{border:0;border-radius:12px;padding:0 18px;font-weight:900;background:var(--bad);color:white;cursor:pointer}.back{display:inline-block;text-decoration:none;padding:10px 14px;background:#192533;margin-top:14px}
 .status{margin-top:12px;font-size:12px;color:var(--muted)}.result{display:none;margin-top:14px;padding:18px}.topline{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.ticker{font-size:32px;font-weight:900}.bucket{font-size:11px;font-weight:900;border-radius:999px;padding:7px 10px;background:#202a36;color:var(--gold)}
 .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.metric{background:#0a1017;border-radius:12px;padding:12px}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.metric b{display:block;font-size:23px;margin-top:4px}
-.d15{margin-top:12px;padding:10px;border-radius:10px;font-weight:900}.d15.yes{background:#451b25;color:#ff8994}.d15.no{background:#10291d;color:#69df9b}.drivers{margin-top:15px}.drivers h3,.evidence h3{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}.drivers ul{padding-left:20px;line-height:1.65}
+.d15{margin-top:12px;padding:10px;border-radius:10px;font-weight:900}.d15.yes{background:#451b25;color:#ff8994}.d15.no{background:#10291d;color:#69df9b}.drivers{margin-top:15px}.drivers h3,.evidence h3,.watchbox h2,.unlock h2{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}.drivers ul{padding-left:20px;line-height:1.65}
+.watchbox{margin-top:14px;padding:18px}.watchbox textarea{width:100%;min-height:105px;resize:vertical;font-size:15px;line-height:1.45}.watchbtn{padding:12px 16px;margin-top:10px}.watchResults{margin-top:12px;overflow-x:auto}.watchTable{width:100%;border-collapse:collapse;background:#0a1017;font-size:12px}.watchTable th,.watchTable td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.watchTable th:first-child,.watchTable td:first-child{text-align:left}.watchTable th{font-size:9px;color:var(--muted);text-transform:uppercase}.hot{color:#ff8994;font-weight:900}.warm{color:#ffd166;font-weight:900}.cool{color:#8ca0b5}
+.unlock{margin-top:14px;padding:18px;border-color:#5b2d35}.unlock h2{color:#ff8994}.unlockBtn{display:inline-block;text-decoration:none;padding:13px 16px;margin-top:10px}.unlock small{display:block;color:var(--muted);margin-top:9px;line-height:1.45}
 .evidence{margin-top:14px;padding:18px}.meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--muted)}code{word-break:break-all;color:#c7d7e8}.warn{margin-top:12px;color:#ffd98b;background:#2a2111;border:1px solid #54411c;border-radius:10px;padding:10px;font-size:12px;line-height:1.45}.footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.5;margin-top:20px}
-@media(max-width:650px){h1{font-size:28px}.metrics{grid-template-columns:1fr}.meta{grid-template-columns:1fr}.search{flex-direction:column}.search button{padding:13px}}
+@media(max-width:650px){h1{font-size:28px}.metrics{grid-template-columns:1fr}.meta{grid-template-columns:1fr}.search{flex-direction:column}.search button{padding:13px}.watchTable{font-size:11px}}
 </style>
 </head>
 <body>
@@ -54,6 +56,22 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 10px}.sub{color:var(--muted);lin
     </div>
   </div>
 
+  <div class="watchbox">
+    <h2>Watchlist Check</h2>
+    <div class="sub">Paste up to 25 tickers separated by commas, spaces, or new lines. BearPath will show which names rank highest for tomorrow's downside risk.</div>
+    <textarea id="watchInput" placeholder="NVDA, TSLA, AMD, PLTR"></textarea>
+    <button id="watchBtn" class="watchbtn">CHECK WATCHLIST</button>
+    <div id="watchStatus" class="status"></div>
+    <div id="watchResults" class="watchResults"></div>
+  </div>
+
+  <div class="unlock">
+    <h2>Commercial test — Full Top-100</h2>
+    <div class="sub">The public DownSide 15 stays public. Would deeper nightly access to BearPath's full Top-100 ranking be worth paying for?</div>
+    <a id="unlockBtn" class="unlockBtn" href="./founding-access.html">TEST $9 FOUNDING PRICE →</a>
+    <small>No payment is collected. This records genuine price interest before BearPath builds a paid product.</small>
+  </div>
+
   <div class="evidence">
     <h3>Frozen evidence</h3>
     <div id="meta" class="meta"></div>
@@ -62,10 +80,12 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 10px}.sub{color:var(--muted);lin
 
   <div class="footer">Historical research only — not investment advice. No personalized portfolio recommendation is provided.</div>
 </div>
+<script src="./demand.js"></script>
 <script>
 let payload=null, bySymbol=new Map();
+BearPathDemand.recordVisit("risk_check");
 const labels={DOWNSIDE_15:"DOWNSIDE 15",TOP_2:"TOP 2% RISK",TOP_10:"TOP 10% RISK",MIDDLE_80:"MIDDLE 80%",BOTTOM_10:"BOTTOM 10% RISK"};
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;"}[c]));}
 function renderMeta(){
   const h=payload.health_gate||{};
   document.getElementById("meta").innerHTML=
@@ -76,8 +96,17 @@ function renderMeta(){
     "<div><b>Manifest</b><br><code>"+esc((payload.manifest_hash||"").slice(0,18))+"…</code></div>"+
     "<div><b>Dataset</b><br><code>"+esc((payload.dataset_hash||"").slice(0,18))+"…</code></div>";
 }
+function zone(r){
+  if(!r)return "NOT ELIGIBLE";
+  if(r.rank<=15)return "TOP 15";
+  if(r.rank<=50)return "TOP 50";
+  if(r.rank<=100)return "TOP 100";
+  if(r.rank<=Math.ceil(r.universe_n*.10))return "TOP 10%";
+  return "OUTSIDE TOP 10%";
+}
 function check(){
   if(!payload)return;
+  BearPathDemand.event("ticker_checks");
   const s=document.getElementById("tickerInput").value.trim().toUpperCase();
   const r=bySymbol.get(s);
   const box=document.getElementById("result");
@@ -95,7 +124,7 @@ function check(){
     return;
   }
   document.getElementById("ticker").textContent="$"+r.symbol;
-  document.getElementById("rankline").textContent="BearPath rank #"+r.rank+" of "+Number(r.universe_n).toLocaleString();
+  document.getElementById("rankline").textContent="BearPath rank #"+r.rank+" of "+Number(r.universe_n).toLocaleString()+" · "+zone(r);
   document.getElementById("bucket").textContent=labels[r.bucket]||r.bucket;
   document.getElementById("riskPct").textContent=Number(r.risk_percentile).toFixed(1)+"%";
   document.getElementById("volPct").textContent=Number(r.similar_vol_risk_percentile).toFixed(1)+"%";
@@ -104,6 +133,31 @@ function check(){
   d.className="d15 "+(r.downside15?"yes":"no");
   d.textContent=r.downside15?"YES — this ticker is in tonight's frozen BearPath Downside 15.":"No — this ticker is not in tonight's Downside 15.";
   document.getElementById("drivers").innerHTML=(r.drivers||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
+}
+function parseWatch(){
+  return Array.from(new Set(document.getElementById("watchInput").value.toUpperCase().split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))).slice(0,25);
+}
+function checkWatchlist(){
+  if(!payload)return;
+  const syms=parseWatch();
+  if(!syms.length){document.getElementById("watchStatus").textContent="Enter at least one ticker.";return;}
+  BearPathDemand.event("watchlist_checks");
+  const rows=syms.map(s=>({s,r:bySymbol.get(s)})).sort((a,b)=>{
+    if(a.r&&b.r)return a.r.rank-b.r.rank;
+    if(a.r)return -1;if(b.r)return 1;return a.s.localeCompare(b.s);
+  });
+  const eligible=rows.filter(x=>x.r).length;
+  const top100=rows.filter(x=>x.r&&x.r.rank<=100).length;
+  const top15=rows.filter(x=>x.r&&x.r.rank<=15).length;
+  document.getElementById("watchStatus").textContent=eligible+" eligible · "+top100+" Top-100 · "+top15+" DownSide 15";
+  let h='<table class="watchTable"><thead><tr><th>Ticker</th><th>BearPath rank</th><th>Risk percentile</th><th>Zone</th></tr></thead><tbody>';
+  rows.forEach(x=>{
+    if(!x.r){h+='<tr><td>$'+esc(x.s)+'</td><td>—</td><td>—</td><td class="cool">NOT ELIGIBLE</td></tr>';return;}
+    const z=zone(x.r), cls=x.r.rank<=15?"hot":(x.r.rank<=100?"warm":"cool");
+    h+='<tr><td>$'+esc(x.r.symbol)+'</td><td>#'+x.r.rank+' / '+Number(x.r.universe_n).toLocaleString()+'</td><td>'+Number(x.r.risk_percentile).toFixed(1)+'%</td><td class="'+cls+'">'+z+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  document.getElementById("watchResults").innerHTML=h;
 }
 fetch("./risk_scores.json?ts="+Date.now()).then(r=>{if(!r.ok)throw new Error("risk_scores.json unavailable");return r.json();}).then(j=>{
   payload=j;
@@ -115,6 +169,8 @@ fetch("./risk_scores.json?ts="+Date.now()).then(r=>{if(!r.ok)throw new Error("ri
 });
 document.getElementById("checkBtn").addEventListener("click",check);
 document.getElementById("tickerInput").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+document.getElementById("watchBtn").addEventListener("click",checkWatchlist);
+document.getElementById("unlockBtn").addEventListener("click",function(){BearPathDemand.event("unlock_clicks");});
 </script>
 </body>
 </html>
