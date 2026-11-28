@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BearPath Founding Access Test</title>
+<style>
+:root{color-scheme:dark;--bg:#070b10;--card:#101720;--line:#223144;--text:#eef5fc;--muted:#8ca0b5;--bad:#ff5e6c;--gold:#ffd166;--good:#37d67a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#07101a,#070b10 35%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:26px 14px 50px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}.brand{font-size:30px;font-weight:900}.brand em{font-style:normal;color:var(--bad)}.kicker{color:var(--gold);font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}h1{font-size:34px;line-height:1.08;margin:10px 0}.price{font-size:42px;font-weight:900;margin:14px 0}.price small{font-size:15px;color:var(--muted)}.sub{color:var(--muted);line-height:1.55}.offer{margin:18px 0;padding:15px;background:#0a1017;border-radius:14px;line-height:1.7}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px}.buttons button{border:1px solid var(--line);border-radius:12px;padding:14px 10px;background:#192533;color:var(--text);font-weight:900;cursor:pointer}.buttons button.yes{background:#7f2530}.buttons button.no{background:#14221b}.done{display:none;margin-top:15px;padding:12px;border-radius:12px;background:#10291d;color:#8be6ae}.back{display:inline-block;margin-top:18px;color:#d7e4ef}.note{margin-top:18px;font-size:11px;color:var(--muted);line-height:1.5}@media(max-width:620px){.buttons{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap"><div class="card">
+<div class="kicker">Demand experiment — no payment collected</div>
+<div class="brand">BEAR<em>PATH</em></div>
+<h1>Would the full nightly ranking be worth $9/month to you?</h1>
+<div class="price">$9 <small>/ month founding price</small></div>
+<div class="sub">The public DownSide 15 stays public. This test asks whether there is real interest in deeper access before we build or sell anything.</div>
+<div class="offer"><b>Proposed founding access:</b><br>
+• Full nightly Top-100 downside ranking<br>
+• Rank and downside-risk percentile<br>
+• Watchlist check against the full frozen universe<br>
+• Same public forward scorecard and no hidden misses
+</div>
+<div class="sub">This is a price-intent test only. Clicking an answer does not subscribe you, create an account, or charge a card.</div>
+<div class="buttons">
+<button class="yes" data-vote="yes">YES — I’D TRY IT AT $9</button>
+<button data-vote="maybe">MAYBE / NEED MORE PROOF</button>
+<button class="no" data-vote="no">NO — NOT USEFUL TO ME</button>
+</div>
+<div id="done" class="done">Recorded. Thank you — this is exactly the feedback BearPath is testing.</div>
+<a class="back" href="./risk-check.html">← Back to Risk Check</a>
+<div class="note">Historical research only — not investment advice. No personalized portfolio recommendation is provided.</div>
+</div></div>
+<script src="./demand.js"></script>
+<script>
+BearPathDemand.recordVisit("price_intent");
+document.querySelectorAll("[data-vote]").forEach(function(b){
+  b.addEventListener("click",function(){
+    const v=b.getAttribute("data-vote");
+    try{
+      if(localStorage.getItem("bp_price_vote")){document.getElementById("done").textContent="You already recorded a response from this browser.";document.getElementById("done").style.display="block";return;}
+      localStorage.setItem("bp_price_vote",v);
+    }catch(e){}
+    BearPathDemand.event("price_vote_"+v);
+    document.getElementById("done").style.display="block";
+    document.querySelectorAll("[data-vote]").forEach(x=>x.disabled=true);
+  });
+});
+</script></body></html>
