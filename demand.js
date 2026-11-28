@@ -21,7 +21,7 @@
   }
   function hit(name){
     const key=NS+"_"+String(name).replace(/[^a-z0-9_\-]/gi,"_").toLowerCase();
-    return fetch(API+"/hit/"+encodeURIComponent(key),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+    return fetch(API+"/hit/"+encodeURIComponent(key),{cache:"no-store",keepalive:true}).then(r=>r.ok?r.json():null).catch(()=>null);
   }
   function get(name){
     const key=NS+"_"+String(name).replace(/[^a-z0-9_\-]/gi,"_").toLowerCase();
