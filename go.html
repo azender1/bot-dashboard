@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BearPath</title>
+<style>body{margin:0;background:#070b10;color:#eef5fc;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh}.box{max-width:520px;padding:28px;text-align:center}.muted{color:#8ca0b5;font-size:13px}</style></head>
+<body><div class="box"><h1>BEARPATH</h1><div class="muted">Opening the current frozen scorecard…</div></div>
+<script src="./demand.js"></script>
+<script>
+(function(){
+  const p=new URLSearchParams(location.search);
+  const src=BearPathDemand.cleanSource(p.get("src")||"direct");
+  try{localStorage.setItem("bp_last_source",src);}catch(e){}
+  BearPathDemand.recordVisit("social_landing");
+  BearPathDemand.event("social_click");
+  const to=(p.get("to")||"dashboard").toLowerCase();
+  setTimeout(function(){ location.replace(to==="risk"?"./risk-check.html":"./"); },120);
+})();
+</script></body></html>
