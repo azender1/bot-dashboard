@@ -2,7 +2,7 @@
   "use strict";
   const API="https://countapi.mileshilliard.com/api/v1";
   const NS="bearpath_demand_v1";
-  const ALLOWED=new Set(["x_pick","x_result","st_pick","st_result","direct","other"]);
+  const ALLOWED=new Set(["x_pick","x_result","st_pick","st_result","direct","other","test"]);
 
   function cleanSource(v){
     const s=String(v||"").toLowerCase().trim();
@@ -40,6 +40,7 @@
   }
   function recordVisit(page){
     const src=source();
+    if(src==="test") return src;
     hit("pageviews_"+page);
     once("bp_seen_page_"+page,"unique_"+page);
     once("bp_seen_source_"+src,"source_unique_"+src);
@@ -65,6 +66,7 @@
   }
   function event(name){
     const src=source();
+    if(src==="test") return;
     hit(name);
     hit(name+"_"+src);
   }
