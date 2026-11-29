@@ -44,9 +44,10 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 10px}.sub{color:var(--muted);lin
       </div>
       <div id="bucket" class="bucket"></div>
     </div>
+    <div id="plainRead" class="d15 no"></div>
     <div class="metrics">
-      <div class="metric"><span>Downside-risk percentile</span><b id="riskPct"></b></div>
-      <div class="metric"><span>Similar-volatility percentile</span><b id="volPct"></b></div>
+      <div class="metric"><span>Relative risk rank</span><b id="riskPct"></b></div>
+      <div class="metric"><span>Vs similar-volatility stocks</span><b id="volPct"></b></div>
       <div class="metric"><span>Volatility tier</span><b id="volTier"></b></div>
     </div>
     <div id="d15" class="d15"></div>
@@ -123,6 +124,8 @@ function check(){
     document.getElementById("ticker").textContent=s||"—";
     document.getElementById("rankline").textContent="Not in tonight's BearPath eligible universe.";
     document.getElementById("bucket").textContent="NOT ELIGIBLE";
+    document.getElementById("plainRead").className="d15 no";
+    document.getElementById("plainRead").textContent="No relative ranking is available for this ticker tonight.";
     document.getElementById("riskPct").textContent="—";
     document.getElementById("volPct").textContent="—";
     document.getElementById("volTier").textContent="—";
@@ -134,9 +137,15 @@ function check(){
   document.getElementById("ticker").textContent="$"+r.symbol;
   document.getElementById("rankline").textContent="BearPath rank #"+r.rank+" of "+Number(r.universe_n).toLocaleString()+" · "+zone(r);
   document.getElementById("bucket").textContent=labels[r.bucket]||r.bucket;
-  document.getElementById("riskPct").textContent=Number(r.risk_percentile).toFixed(1)+"%";
-  document.getElementById("volPct").textContent=Number(r.similar_vol_risk_percentile).toFixed(1)+"%";
+  const overall=Number(r.risk_percentile);
+  const peer=Number(r.similar_vol_risk_percentile);
+  document.getElementById("riskPct").textContent="Riskier than "+overall.toFixed(1)+"%";
+  document.getElementById("volPct").textContent=peer.toFixed(1)+" percentile";
   document.getElementById("volTier").textContent="Decile "+r.volatility_decile;
+  const read=document.getElementById("plainRead");
+  read.className="d15 "+(r.rank<=100?"yes":"no");
+  const peerText=peer>=67?"high versus similarly volatile stocks":(peer<=33?"low versus similarly volatile stocks":"around average versus similarly volatile stocks");
+  read.textContent=zone(r)+". Ranks riskier than "+overall.toFixed(0)+"% of eligible stocks tonight; "+peerText+".";
   const d=document.getElementById("d15");
   d.className="d15 "+(r.downside15?"yes":"no");
   d.textContent=r.downside15?"YES — this ticker is in tonight's frozen BearPath Downside 15.":"No — this ticker is not in tonight's Downside 15.";
@@ -158,7 +167,7 @@ function checkWatchlist(){
   const top100=rows.filter(x=>x.r&&x.r.rank<=100).length;
   const top15=rows.filter(x=>x.r&&x.r.rank<=15).length;
   document.getElementById("watchStatus").textContent=eligible+" eligible · "+top100+" Top-100 · "+top15+" DownSide 15";
-  let h='<table class="watchTable"><thead><tr><th>Ticker</th><th>BearPath rank</th><th>Risk percentile</th><th>Zone</th></tr></thead><tbody>';
+  let h='<table class="watchTable"><thead><tr><th>Ticker</th><th>BearPath rank</th><th>Riskier than</th><th>Zone</th></tr></thead><tbody>';
   rows.forEach(x=>{
     if(!x.r){h+='<tr><td>$'+esc(x.s)+'</td><td>—</td><td>—</td><td class="cool">NOT ELIGIBLE</td></tr>';return;}
     const z=zone(x.r), cls=x.r.rank<=15?"hot":(x.r.rank<=100?"warm":"cool");
