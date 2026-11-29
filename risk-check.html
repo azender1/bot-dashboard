@@ -104,11 +104,19 @@ function zone(r){
   if(r.rank<=Math.ceil(r.universe_n*.10))return "TOP 10%";
   return "OUTSIDE TOP 10%";
 }
+function normalizeSymbol(v){return String(v||"").trim().toUpperCase().replace(/^\$/,"");}
+function lookupSymbol(v){
+  const s=normalizeSymbol(v);
+  if(!s)return {symbol:"",row:null};
+  const row=bySymbol.get(s)||((payload&&payload.rows)?payload.rows.find(x=>normalizeSymbol(x.symbol)===s):null);
+  return {symbol:s,row:row||null};
+}
 function check(){
   if(!payload)return;
   BearPathDemand.event("ticker_checks");
-  const s=document.getElementById("tickerInput").value.trim().toUpperCase();
-  const r=bySymbol.get(s);
+  const q=lookupSymbol(document.getElementById("tickerInput").value);
+  const s=q.symbol;
+  const r=q.row;
   const box=document.getElementById("result");
   box.style.display="block";
   if(!r){
@@ -135,14 +143,14 @@ function check(){
   document.getElementById("drivers").innerHTML=(r.drivers||[]).map(x=>"<li>"+esc(x)+"</li>").join("");
 }
 function parseWatch(){
-  return Array.from(new Set(document.getElementById("watchInput").value.toUpperCase().split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean))).slice(0,25);
+  return Array.from(new Set(document.getElementById("watchInput").value.split(/[\s,;]+/).map(normalizeSymbol).filter(Boolean))).slice(0,25);
 }
 function checkWatchlist(){
   if(!payload)return;
   const syms=parseWatch();
   if(!syms.length){document.getElementById("watchStatus").textContent="Enter at least one ticker.";return;}
   BearPathDemand.event("watchlist_checks");
-  const rows=syms.map(s=>({s,r:bySymbol.get(s)})).sort((a,b)=>{
+  const rows=syms.map(s=>{const q=lookupSymbol(s);return {s:q.symbol,r:q.row};}).sort((a,b)=>{
     if(a.r&&b.r)return a.r.rank-b.r.rank;
     if(a.r)return -1;if(b.r)return 1;return a.s.localeCompare(b.s);
   });
