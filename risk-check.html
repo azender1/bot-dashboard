@@ -85,7 +85,7 @@ h1{font-size:34px;line-height:1.05;margin:8px 0 10px}.sub{color:var(--muted);lin
 let payload=null, bySymbol=new Map();
 BearPathDemand.recordVisit("risk_check");
 const labels={DOWNSIDE_15:"DOWNSIDE 15",TOP_2:"TOP 2% RISK",TOP_10:"TOP 10% RISK",MIDDLE_80:"MIDDLE 80%",BOTTOM_10:"BOTTOM 10% RISK"};
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;"}[c]));}
+function esc(s){return String(s??"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];});}
 function renderMeta(){
   const h=payload.health_gate||{};
   document.getElementById("meta").innerHTML=
