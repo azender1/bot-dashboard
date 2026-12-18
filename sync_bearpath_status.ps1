@@ -5,7 +5,6 @@ $ErrorActionPreference = "Stop"
 $BearRoot = "C:\trading\bearpath_lab_v0_1"
 $WebRoot  = $PSScriptRoot
 $PredRoot = Join-Path $BearRoot "data\predictions"
-$MicroRoot = Join-Path $BearRoot "data\micro_predictions"
 $IndexPath = Join-Path $WebRoot "index.html"
 $RiskExportScript = Join-Path $BearRoot "scripts\bearpath_risk_check_export.py"
 $RiskDataSource = Join-Path $BearRoot "data\public\risk_scores.json"
@@ -48,27 +47,6 @@ try {
 if (-not (Test-Path $RiskDataSource)) { throw "Risk Check export missing after successful exporter run: $RiskDataSource" }
 Copy-Item $RiskDataSource $RiskDataWeb -Force
 
-# Optional separate Chaos Micro research lane. It never changes the production $5+ manifest.
-$microMan = $null
-$microPred = $null
-$microTargetDate = $null
-$microFrozenET = $null
-if (Test-Path $MicroRoot) {
-    $microPred = Get-ChildItem $MicroRoot -Directory |
-        Where-Object { Test-Path (Join-Path $_.FullName "prediction_manifest.json") } |
-        Sort-Object Name | Select-Object -Last 1
-    if ($microPred) {
-        $microMan = Get-Content (Join-Path $microPred.FullName "prediction_manifest.json") -Raw | ConvertFrom-Json
-        $microTargetDate = [datetime]::ParseExact([string]$microMan.target_date, "yyyy-MM-dd", $null).Date
-        try {
-            $eastern = [TimeZoneInfo]::FindSystemTimeZoneById("Eastern Standard Time")
-            $microFrozenET = [TimeZoneInfo]::ConvertTime([DateTimeOffset]::Parse([string]$microMan.created_utc), $eastern).ToString("yyyy-MM-dd HH:mm:ss 'ET'")
-        } catch {
-            $microFrozenET = [string]$microMan.created_utc
-        }
-    }
-}
-
 $gradeMap = @{}
 if ($grade -and $grade.picks) {
     foreach ($p in @($grade.picks)) { $gradeMap[[string]$p.symbol] = $p }
@@ -80,15 +58,12 @@ $targetDate = [datetime]::ParseExact([string]$man.target_date, "yyyy-MM-dd", $nu
 $todayLocal = (Get-Date).Date
 $isTargetDay = ($todayLocal -eq $targetDate)
 
-if ($isTargetDay -and ((-not $grade) -or $microMan)) {
+if ($isTargetDay -and (-not $grade)) {
     $key = $env:APCA_API_KEY_ID
     $secret = if ($env:APCA_API_SECRET_KEY) { $env:APCA_API_SECRET_KEY } else { $env:APCA_API_SECRET }
     if ($key -and $secret) {
         try {
             $symbolList = @($man.top) | ForEach-Object { [string]$_.symbol }
-            if ($microMan -and $microTargetDate -eq $targetDate) {
-                $symbolList += @($microMan.top) | ForEach-Object { [string]$_.symbol }
-            }
             $symbols = ($symbolList | Sort-Object -Unique) -join ","
             $uri = "https://data.alpaca.markets/v2/stocks/snapshots?symbols=$([uri]::EscapeDataString($symbols))&feed=delayed_sip"
             $headers = @{ "APCA-API-KEY-ID"=$key; "APCA-API-SECRET-KEY"=$secret }
@@ -167,61 +142,55 @@ foreach ($x in @($man.top)) {
 "@
 }
 
-$microHtml = ""
-if ($microMan) {
-    $microCards = ""
-    foreach ($m in @($microMan.top)) {
-        $msym = [string]$m.symbol
-        $mref = [double]$m.close
-        $mprice = $null
-        $mmove = $null
-        $mstatus = "PENDING"
-        $mclass = "flat"
-
-        if ($snapshots -and $microTargetDate -eq $targetDate -and ($snapshots.PSObject.Properties.Name -contains $msym)) {
-            $msnap = $snapshots.$msym
-            $mbarIsToday = $false
-            if ($msnap.dailyBar -and $msnap.dailyBar.t) {
-                try {
-                    $mbarTime = [DateTimeOffset]::Parse([string]$msnap.dailyBar.t).LocalDateTime
-                    $mbarIsToday = ($mbarTime.Date -eq $microTargetDate)
-                } catch { $mbarIsToday = $false }
+# Read only the already-frozen independent 2x2 prediction for the exact production target.
+# Missing/invalid research must never block the original dashboard or change its model.
+$quantHtml = @"
+<section class="research"><div class="researchHead"><h2>Quantitative 2&times;2</h2><span class="researchStatus">Pending</span></div><div class="researchMeta">Target $($man.target_date) &middot; Awaiting a valid frozen full-universe prediction.</div><div class="researchNote">Independent primary model V02_DIRECT2. Research only.</div></section>
+"@
+try {
+    $quantPath = Join-Path $BearRoot ("data\research\bearpath_2x2_forward_v001\predictions\" + [string]$man.target_date + ".json")
+    if (Test-Path -LiteralPath $quantPath) {
+        $q = Get-Content -LiteralPath $quantPath -Raw | ConvertFrom-Json
+        $sourceHash = (Get-FileHash -LiteralPath $manifestPath -Algorithm SHA256).Hash
+        $eastern = [TimeZoneInfo]::FindSystemTimeZoneById("Eastern Standard Time")
+        $createdET = [TimeZoneInfo]::ConvertTime([DateTimeOffset]::Parse([string]$q.created_utc), $eastern)
+        $qRows = @($q.predictions.V02_DIRECT2)
+        $losers = @($qRows | Where-Object { $_.side -eq "loser" } | Sort-Object rank)
+        $winners = @($qRows | Where-Object { $_.side -eq "winner" } | Sort-Object rank)
+        $unique = @($qRows | ForEach-Object { [string]$_.symbol } | Sort-Object -Unique)
+        if ($q.version -ne "bearpath_2x2_forward_v001" -or $q.primary -ne "V02_DIRECT2" -or
+            [string]$q.target_date -ne [string]$man.target_date -or [string]$q.as_of -ne [string]$man.as_of -or
+            [string]$q.manifest_sha256 -ne $sourceHash -or
+            $createdET.DateTime -ge $targetDate.AddHours(9.5) -or $createdET -gt [DateTimeOffset]::UtcNow -or
+            $qRows.Count -ne 4 -or $unique.Count -ne 4 -or
+            $losers.Count -ne 2 -or $winners.Count -ne 2 -or
+            $losers[0].rank -ne 1 -or $losers[1].rank -ne 2 -or $winners[0].rank -ne 1 -or $winners[1].rank -ne 2) {
+            throw "Research prediction does not reconcile to the frozen session."
+        }
+        $lanes = ""
+        foreach ($lane in @("loser","winner")) {
+            $laneLabel = if ($lane -eq "loser") { "Predicted losers" } else { "Predicted winners" }
+            $laneClass = if ($lane -eq "loser") { "down" } else { "up" }
+            $lanes += '<div class="researchLane ' + $laneClass + '"><h3>' + $laneLabel + '</h3>'
+            foreach ($r in @($qRows | Where-Object { $_.side -eq $lane } | Sort-Object rank)) {
+                if ([string]::IsNullOrWhiteSpace([string]$r.symbol) -or $null -eq $r.score) { throw "Missing research pick fields." }
+                $score = ([double]$r.score).ToString("F7", [Globalization.CultureInfo]::InvariantCulture)
+                $lanes += '<div class="researchPick"><b>#' + (HtmlEncode $r.rank) + ' ' + (HtmlEncode $r.symbol) + '</b><small>Model score ' + $score + '</small></div>'
             }
-            if ($mbarIsToday -and $null -ne $msnap.dailyBar.c) { $mprice = [double]$msnap.dailyBar.c }
-            if ($null -ne $mprice -and $mref -ne 0) { $mmove = (($mprice / $mref) - 1.0) * 100.0 }
+            $lanes += '</div>'
         }
-        if ($null -ne $mmove) {
-            if ($mmove -lt 0) { $mstatus="HIT"; $mclass="hit" }
-            elseif ($mmove -gt 0) { $mstatus="MISS"; $mclass="miss" }
-            else { $mstatus="FLAT" }
-        }
-
-        $microCards += @"
-<div class="pick $mclass">
-  <div class="pickTop">
-    <div><span class="rank">#$($m.rank)</span> <span class="ticker">&#36;$([string](HtmlEncode $msym))</span></div>
-    <div class="verdict $mclass">$mstatus</div>
-  </div>
-  <div class="priceRow">
-    <div><span>Frozen</span><b>$(Money $mref)</b></div>
-    <div><span>$(if ($grade) { "Final" } else { "Latest" })</span><b>$(Money $mprice)</b></div>
-    <div><span>Move</span><b class="$($mclass)Text">$(Pct $mmove)</b></div>
-  </div>
-  <div class="why">Micro score $([math]::Round([double]$m.micro_score,1)) &middot; $([string](HtmlEncode $m.why))</div>
-</div>
+        $qHash = (Get-FileHash -LiteralPath $quantPath -Algorithm SHA256).Hash.ToLowerInvariant()
+        $quantHtml = @"
+<section class="research"><div class="researchHead"><h2>Quantitative 2&times;2</h2><span class="researchStatus">Frozen</span></div><div class="researchMeta">Target $($man.target_date) &middot; Frozen $($createdET.ToString("yyyy-MM-dd HH:mm:ss")) ET &middot; $(HtmlEncode $q.scoreable_n)/$(HtmlEncode $q.eligible_n) scoreable<br>Primary V02_DIRECT2 &middot; $(HtmlEncode $q.signal_status) &middot; Record <span title="$qHash">$($qHash.Substring(0,16))...</span></div><div class="researchGrid">$lanes</div><div class="researchNote">Independent full-universe forecast. Raw model scores are not calibrated probabilities. Research only.</div></section>
 "@
     }
-    $microHash = if ($microMan.manifest_hash) { ([string]$microMan.manifest_hash).Substring(0,16) + "..." } else { "n/a" }
-    $microHtml = @"
-<div class="title">Chaos Micro &middot; experimental &#36;1.00-&#36;4.99 lane</div>
-<div class="microMeta">
-  <b>FROZEN / FORWARD TEST</b> &middot; target $($microMan.target_date) &middot; signal close $($microMan.as_of) &middot; $($microMan.eligible_universe_n) eligible &middot; 10 picks<br>
-  Frozen timestamp: $microFrozenET &middot; Manifest $microHash<br>
-  Separate research lane; not included in the Chaos Alpha public record.
-</div>
-<div class="grid">$microCards</div>
-"@
+} catch {
+    Write-Warning ("Quantitative research panel pending: " + $_.Exception.Message)
 }
+$catalystHtml = @"
+<section class="research" id="catalystResearch" data-target="$($man.target_date)" data-as-of="$($man.as_of)"><div class="researchHead"><h2>Catalyst 2&times;2</h2><span class="researchStatus">Pending</span></div><div class="researchMeta">Target $($man.target_date) &middot; Awaiting the first nightly catalyst report.</div><div class="researchGrid"></div><div class="researchNote">Research selections from the original frozen Downside 15, not a full-universe model. Forecasts, not trade signals.</div></section>
+"@
+$researchHtml = $quantHtml + $catalystHtml
 
 $medianMove = "n/a"
 if ($moves.Count -gt 0) {
@@ -297,17 +266,18 @@ $html = @"
 .pick{padding:12px;border-left:5px solid #546273}.pick.hit{border-left-color:var(--good)}.pick.miss{border-left-color:var(--bad)}.pickTop{display:flex;justify-content:space-between;gap:8px}.rank{font-size:11px;color:var(--muted)}.ticker{font-size:20px;font-weight:900}
 .tag{font-size:8px;padding:3px 5px;border-radius:6px;background:#263546;margin-left:4px}.tag.top50{background:#17603e}.tag.top100{background:#274c7d}.verdict{font-size:10px;font-weight:900;padding:5px 7px;border-radius:7px}.verdict.hit{color:var(--good);background:#123c2b}.verdict.miss{color:var(--bad);background:#461d26}
 .priceRow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}.priceRow div{background:#0a1017;border-radius:8px;padding:7px}.priceRow b{display:block;font-size:12px}.hitText{color:var(--good)}.missText{color:var(--bad)}.why{font-size:10px;margin-top:9px;line-height:1.35}
-.track{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}.track div{padding:7px}.track b{font-size:18px}.historyWrap{margin-top:10px;overflow-x:auto}.history{width:100%;border-collapse:collapse;background:#0b1118;border:1px solid var(--line);font-size:10px}.history th,.history td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.history th:first-child,.history td:first-child{text-align:left}.history th{color:var(--muted);text-transform:uppercase;font-size:8px}.historyNote{margin-top:5px;color:var(--muted);font-size:9px}.notice{margin-top:10px;background:#2a2111;color:#ffd98b;border:1px solid #54411c;padding:9px;border-radius:9px;font-size:11px}.microMeta{margin-bottom:9px;background:#101720;border:1px solid #3a3150;border-radius:12px;padding:10px;color:#b9a9cf;font-size:11px;line-height:1.55}.microMeta b{color:#d7b8ff}
+.track{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px}.track div{padding:7px}.track b{font-size:18px}.historyWrap{margin-top:10px;overflow-x:auto}.history{width:100%;border-collapse:collapse;background:#0b1118;border:1px solid var(--line);font-size:10px}.history th,.history td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.history th:first-child,.history td:first-child{text-align:left}.history th{color:var(--muted);text-transform:uppercase;font-size:8px}.historyNote{margin-top:5px;color:var(--muted);font-size:9px}.notice{margin-top:10px;background:#2a2111;color:#ffd98b;border:1px solid #54411c;padding:9px;border-radius:9px;font-size:11px}.research{margin:9px 0 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px}.researchHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}.researchHead h2{font-size:16px;margin:0}.researchStatus{font-size:10px;font-weight:800;color:var(--gold);text-transform:uppercase}.researchMeta{color:var(--muted);font-size:11px;margin:7px 0;line-height:1.5;overflow-wrap:anywhere}.researchGrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.researchLane{background:#0b1118;border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}.researchLane h3{margin:0 0 8px;font-size:11px;letter-spacing:.3px;color:var(--muted);text-transform:uppercase}.researchPick{padding:8px 0;border-bottom:1px solid var(--line)}.researchPick:last-child{border:0}.researchPick b{font-size:16px}.researchPick small{display:block;color:var(--muted);font-size:10px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}.researchPick a{color:#9ecbfa}.researchLane.down h3{color:var(--bad)}.researchLane.up h3{color:var(--good)}.researchNote{color:var(--muted);font-size:10px;line-height:1.4;margin-top:8px}@media(max-width:470px){.researchGrid{grid-template-columns:1fr}}
 .footer{font-size:10px;color:var(--muted);text-align:center;line-height:1.5;margin-top:18px}
 @media(max-width:750px){.grid{grid-template-columns:1fr 1fr}.stats,.track{grid-template-columns:1fr 1fr}}@media(max-width:470px){.grid{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
 <div class="hero"><div class="brand"><div><div class="logo">BEAR<em>PATH</em> LIVE</div><div class="sub">Downside 15 &middot; target $($man.target_date) &middot; signal close $($man.as_of)</div></div><div class="mode">$mode</div></div>
 <div class="stats"><div class="stat"><span>$leftLabel</span><b>$leftVal</b></div><div class="stat"><span>$midLabel</span><b>$midVal</b></div><div class="stat"><span>Universe graded</span><b>$("{0:N0}" -f $universe)</b></div><div class="stat"><span>$(if ($grade) { "Top-50 losers" } else { "Frozen picks" })</span><b>$(if ($grade) { "$($grade.top50_hits)/15" } else { "15" })</b></div></div><a id="riskCheckCta" class="riskCta" href="./risk-check.html">CHECK YOUR STOCK →</a>$err</div>
 <div class="title">Daily Downside 15</div><div class="grid">$cards</div>
-$microHtml
+$researchHtml
 <div class="title">Forward track record</div>$trackHtml
-<div class="footer">GREEN = stock down / BearPath hit. RED = stock up / BearPath miss.<br>Live/Micro display uses Alpaca delayed-SIP snapshots; official BearPath EOD results use the frozen full-universe grader.<br>Manifest $($man.manifest_hash.Substring(0,16))... &middot; Published $($now.ToString("yyyy-MM-dd HH:mm:ss")) ET<br>Historical research only n/a not investment advice.</div>
+<div class="footer">GREEN = stock down / BearPath hit. RED = stock up / BearPath miss.<br>Live display uses Alpaca delayed-SIP snapshots; official BearPath EOD results use the frozen full-universe grader.<br>Manifest $($man.manifest_hash.Substring(0,16))... &middot; Published $($now.ToString("yyyy-MM-dd HH:mm:ss")) ET<br>Historical research only n/a not investment advice.</div>
 </div>
+<script src="./research-panels.js" defer></script>
 </body></html>
 "@
 
