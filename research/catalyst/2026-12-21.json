@@ -1,0 +1,48 @@
+{
+  "version": "v003_catalyst_2x2_v001",
+  "target_date": "2026-12-21",
+  "as_of": "2026-12-18",
+  "created_utc": "2026-12-19T03:02:05.220Z",
+  "picks": [
+    {
+      "side": "loser",
+      "rank": 1,
+      "symbol": "BGIN",
+      "reason": "Dec 18 post-close F-3 seeks up to $100M in potential share offerings; dilution uncertainty after recent price appreciation. Registration is not a priced or completed offering.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1945565/000121390026130958/ea0313979-f3_bginblock.htm",
+        "https://www.stocktitan.net/sec-filings/BGIN/f-3-bgin-blockchain-ltd-foreign-issuer-shelf-registration-42d45f09d2f6.html"
+      ]
+    },
+    {
+      "side": "loser",
+      "rank": 2,
+      "symbol": "SIND",
+      "reason": "IPO prospectus provides a 180-day lock-up, reported to end Dec 23. Potential supply overhang may pressure prices ahead of expiration; actual sales and Monday timing are uncertain.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/2096861/000114036126026625/ny20063495x12_424b4.htm",
+        "https://www.watchlistnews.com/sinda-ltd-s-lock-up-period-set-to-end-on-december-23rd-nysesind/11346039.html"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 1,
+      "symbol": "MEI",
+      "reason": "Dec 17 agreement to sell Hetronic for about $100M cash, with net proceeds intended to reduce debt, supports continued repricing. Sale remains conditional and recent gains may reverse.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/65270/000006527026000076/mei-ex99_1.htm",
+        "https://ir.methode.com/news/news-details/2026/MethodeElectronics-Announces-Agreement-to-SellHetronicBusiness-to-Allgon/default.aspx"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 2,
+      "symbol": "AIFU",
+      "reason": "Dec 18 proposed robotics acquisition may sustain speculative interest; consideration shares have a 60-month lock-up. The $3 issue price versus frozen market price and execution uncertainty make this a low-confidence upside hypothesis.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1413855/000121390026130686/ea031586201ex99-1.htm",
+        "https://www.sec.gov/Archives/edgar/data/1413855/000121390026130686/ea0315862-6k_aifu.htm"
+      ]
+    }
+  ]
+}
