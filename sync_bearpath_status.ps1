@@ -192,6 +192,24 @@ $catalystHtml = @"
 "@
 $researchHtml = $quantHtml + $catalystHtml
 
+# Read-only live and historical research presentation. The existing publisher
+# remains authoritative for Downside 15; failures leave its original HTML intact.
+$researchRenderer = Join-Path $WebRoot "research-live.py"
+if (Test-Path -LiteralPath $researchRenderer) {
+    try {
+        $researchOutput = & $Python $researchRenderer --root $BearRoot --web-root $WebRoot --target ([string]$man.target_date)
+        if ($LASTEXITCODE -ne 0) { throw "Research renderer failed" }
+        $rendered = ($researchOutput -join [Environment]::NewLine)
+        if ($rendered -notmatch 'Quantitative 2&times;2' -or $rendered -notmatch 'Catalyst 2&times;2 track record') {
+            throw "Research renderer returned incomplete markup"
+        }
+        $researchHtml = $rendered
+    } catch {
+        Write-Warning "Research display unavailable; publishing original Downside 15 and frozen research panels."
+    }
+}
+
+
 $medianMove = "n/a"
 if ($moves.Count -gt 0) {
     $sorted = @($moves | Sort-Object)
@@ -275,7 +293,7 @@ $html = @"
 <div class="title">Daily Downside 15</div><div class="grid">$cards</div>
 $researchHtml
 <div class="title">Forward track record</div>$trackHtml
-<div class="footer">GREEN = stock down / BearPath hit. RED = stock up / BearPath miss.<br>Live display uses Alpaca delayed-SIP snapshots; official BearPath EOD results use the frozen full-universe grader.<br>Manifest $($man.manifest_hash.Substring(0,16))... &middot; Published $($now.ToString("yyyy-MM-dd HH:mm:ss")) ET<br>Historical research only n/a not investment advice.</div>
+<div class="footer">Original Downside 15: GREEN = stock down / hit; RED = stock up / miss. Research 2x2: GREEN = correct predicted direction.<br>Live display uses Alpaca delayed-SIP snapshots; official BearPath EOD results use the frozen full-universe grader.<br>Manifest $($man.manifest_hash.Substring(0,16))... &middot; Published $($now.ToString("yyyy-MM-dd HH:mm:ss")) ET<br>Historical research only n/a not investment advice.</div>
 </div>
 <script src="./research-panels.js" defer></script>
 </body></html>
