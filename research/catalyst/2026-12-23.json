@@ -1,0 +1,49 @@
+{
+  "version": "v003_catalyst_2x2_v001",
+  "target_date": "2026-12-23",
+  "as_of": "2026-12-22",
+  "created_utc": "2026-12-22T23:18:13.757Z",
+  "picks": [
+    {
+      "side": "loser",
+      "rank": 1,
+      "symbol": "BGIN",
+      "reason": "Dec 18 Form F-3 proposes shelf registration for up to $100 million of securities, a potential financing and dilution overhang. Registration is not actual issuance; timing of supply and next-day downside are uncertain.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1945565/000121390026130958/ea0313979-f3_bginblock.htm",
+        "https://www.sec.gov/Archives/edgar/data/1945565/000121390026130958/ea031397901ex5-1.htm"
+      ]
+    },
+    {
+      "side": "loser",
+      "rank": 2,
+      "symbol": "SPWR",
+      "reason": "Previously disclosed Nasdaq timely-filing deficiency remains a risk; no subsequent cure was verified in this search. Tuesday's official BearPath grade was -17.44%, frozen $5.73 for Wednesday, giving downside continuation evidence. The notice is not immediate delisting, is not fresh, and a sharp rebound is possible.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1838987/000121390026124574/ea031370901ex99-1.htm",
+        "https://azender1.github.io/bot-dashboard/"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 1,
+      "symbol": "CLNN",
+      "reason": "Upside protocol v2: Dec 22 FDA acceptance and priority review of CNM-Au8 ALS application establishes a substantive regulatory milestone, not approval. At frozen $5.07, Tuesday held slightly above Monday's $5.04 close despite initial fade and recovered from $4.50 intraday low. The prior 20.57% rally and weak Tuesday open-to-close response limit confidence; further repricing is plausible, not assured.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1822791/000143774926040534/clnn20261221_8k.htm",
+        "https://stockanalysis.com/stocks/clnn/history/"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 2,
+      "symbol": "CSBR",
+      "reason": "Upside protocol v2: Dec 21 disclosed signed Ipsen license grants a nonrefundable upfront payment; $45 million combines upfront plus a conditional milestone and $880 million is potential, not guaranteed. After Monday's 94.07% jump, Tuesday fell 13.51% but recovered to $11.33 from $9.35 low, closing in the upper quarter of the day's range. Rebound candidate only, with substantial priced-in and volatility risk.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/771856/000162828026080560/csbr-20261218.htm",
+        "https://www.ipsen.com/press-release/ipsen-strengthens-oncology-pipeline-through-exclusive-licensing-agreement-with-corellia-to-advance-differentiated-antibody-drug-conjugate-3424868/",
+        "https://stockanalysis.com/stocks/csbr/history/"
+      ]
+    }
+  ]
+}
