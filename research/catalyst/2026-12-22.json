@@ -1,0 +1,48 @@
+{
+  "version": "v003_catalyst_2x2_v001",
+  "target_date": "2026-12-22",
+  "as_of": "2026-12-21",
+  "created_utc": "2026-12-22T02:54:51.220Z",
+  "picks": [
+    {
+      "side": "loser",
+      "rank": 1,
+      "symbol": "RETO",
+      "reason": "Dec 4 registered direct financing at $2 per share or pre-funded warrant plus warrants and a 30-day option for additional purchases creates potential tradable supply at a large discount to the $6.66 frozen close. Actual exercise/sales and next-day timing remain uncertain.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1687277/000121390026127279/ea0314671-6k_reto.htm",
+        "https://www.sec.gov/Archives/edgar/data/1687277/000121390026127279/ea031467101ex99-1.htm"
+      ]
+    },
+    {
+      "side": "loser",
+      "rank": 2,
+      "symbol": "JAGX",
+      "reason": "Dec 21 reporting of the seventh amendment to the existing at-the-market equity sales agreement highlights potential dilution overhang under the existing shelf. The amendment does not establish that any new shares have actually been sold; next-session direction is uncertain.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1585608/000119312526504459/d186163d8k.htm",
+        "https://www.investing.com/news/sec-filings/jaguar-health-amends-atthemarket-agreement-for-share-offering-on-nasdaq-93CH-5098409"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 1,
+      "symbol": "MLYS",
+      "reason": "Dec 21 premarket FDA approval of Lohypto materially advances commercialization, with U.S. availability anticipated in early January 2027. Continued positive repricing is plausible, but approval may already be priced in and sell-the-news reversal is possible.",
+      "sources": [
+        "https://www.sec.gov/Archives/edgar/data/1933414/000193341426000146/mlys202612178kex991.htm",
+        "https://www.globenewswire.com/news-release/2026/12/21/3425021/0/en/fda-approves-mineralys-therapeutics-lohypto-lorundrostat-for-adults-with-hypertension-not-adequately-controlled-on-other-antihypertensive-medications.html"
+      ]
+    },
+    {
+      "side": "winner",
+      "rank": 2,
+      "symbol": "XE",
+      "reason": "Dec 21 at 5 AM ET X-energy announced a joint-development initiative involving Amazon and Vistra for a potential 1 GW advanced SMR project in Pennsylvania. The named counterparties and scale support continued interest, but development is conditional and Monday's price may already reflect the news.",
+      "sources": [
+        "https://x-energy.com/news/x-energy-amazon-vistra-announce-1-gw-advanced-smr-project-in-pennsylvania/",
+        "https://investor.vistracorp.com/sec-filings/all-sec-filings/content/0001140361-26-048913/ef20088225_8k.htm"
+      ]
+    }
+  ]
+}
