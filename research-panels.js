@@ -59,3 +59,50 @@
     })
     .catch(() => pending("Target " + target + " · No valid, matching published catalyst record yet."));
 })();
+
+/* Independent Noise Area observation panel; survives generated index refreshes. */
+(() => {
+  "use strict";
+  const anchor = document.getElementById("catalystResearch");
+  if (!anchor || document.getElementById("noiseForward")) return;
+  const make = (tag, cls, txt) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt !== undefined) e.textContent = String(txt);
+    return e;
+  };
+  const p = make("section","research"); p.id="noiseForward";
+  const head=make("div","researchHead"), status=make("span","researchStatus","Preflight passed");
+  head.append(make("h2","","QQQ / SQQQ · Noise Area"),status);
+  const meta=make("div","researchMeta","Scheduled first session: 2026-12-29 · 9:25 AM ET · IEX · local paper simulation");
+  const lanes=make("div","researchGrid"), cards={};
+  for (const [symbol,cls,rule,annual] of [["QQQ","up","Bullish breakout + VWAP","+2.51%"],["SQQQ","down","Bearish breakout + VWAP","+3.51%"]]) {
+    const lane=make("div","researchLane "+cls);
+    lane.append(make("h3","",symbol+" lane"),make("div","researchPick",rule));
+    const current=make("div","researchPick","Awaiting first observation");
+    const hist=make("small","", "Historical annualized return at 2 bps/side: "+annual);
+    hist.style.color="var(--muted)";
+    lane.append(current,hist);lanes.append(lane);cards[symbol]=current;
+  }
+  const stats=make("div","track"), values={};
+  for(const [key,label] of [["sessions","Observed sessions"],["trades","Closed trades"],["win","Profitable trades"],["return","Realized return"]]){
+    const cell=make("div",""); const val=make("b","","Pending"); cell.append(make("span","",label),val);stats.append(cell);values[key]=val;
+  }
+  const wrap=make("div","historyWrap"), table=make("table","history"), tbody=make("tbody","");
+  const thead=make("thead",""), tr=make("tr","");
+  ["Session","Status","Signals","Missed","QQQ trades","SQQQ trades","Net return"].forEach(s=>tr.append(make("th","",s)));
+  thead.append(tr);table.append(thead,tbody);wrap.append(table);
+  const note=make("div","researchNote","Historical combined annualized return: +6.11% at 2 bps/side, −2.83% at 5 bps/side (2,208 sessions). Forward results use observed bid/ask, not actual orders or guaranteed fills. Historical returns are not forward results.");
+  p.append(head,meta,lanes,stats,wrap,note);anchor.after(p);
+  const pct=n=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(2)+"%":"Pending";
+  fetch("./research/noise-forward.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw Error("No snapshot");return r.json();}).then(d=>{
+    if(d.version!=="noise_forward_dashboard_v001" || d.feed!=="iex" || !Array.isArray(d.sessions) || !d.lanes) throw Error("Invalid snapshot");
+    if(!d.sessions.length){status.textContent="Awaiting first observation";return;}
+    status.textContent="Paper observations · "+d.sessions[d.sessions.length-1].status.replaceAll("_"," ");
+    meta.textContent="Data through "+d.sessions[d.sessions.length-1].date+" · Published "+d.published_utc+" · IEX · no real orders";
+    values.sessions.textContent=d.sessions.length;values.trades.textContent=d.trades;values.win.textContent=pct(d.win_pct);values.return.textContent=pct(d.realized_return_pct);
+    for(const sym of ["QQQ","SQQQ"]){const l=d.lanes[sym];cards[sym].textContent=l.trades+" closed · "+pct(l.win_pct)+" profitable · "+pct(l.mean_trade_pct)+" mean trade · "+(Number.isFinite(l.mean_spread_bps)?l.mean_spread_bps.toFixed(2)+" bps mean round-trip spread":"spread pending");}
+    tbody.replaceChildren();
+    d.sessions.slice().reverse().forEach(s=>{const row=make("tr","");[s.date,s.status.replaceAll("_"," "),s.signals,s.missed,s.qqq_trades,s.sqqq_trades,pct(s.return_pct)].forEach(v=>row.append(make("td","",v)));tbody.append(row);});
+  }).catch(()=>{meta.textContent+=" · No published forward results yet.";});
+})();
