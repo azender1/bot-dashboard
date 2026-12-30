@@ -113,3 +113,48 @@
     d.sessions.slice().reverse().forEach(s=>{const row=make("tr","");[s.date,statusLabel(s),s.signals,s.missed,s.qqq_trades,s.sqqq_trades,pct(s.return_pct)].forEach(v=>row.append(make("td","",v)));tbody.append(row);});
   }).catch(()=>{meta.textContent+=" · No published forward results yet.";});
 })();
+
+/* Frozen selective-entry challenger: independent paper ledger. */
+(() => {
+  "use strict";
+  const anchor=document.getElementById("noiseForward");
+  if (!anchor||document.getElementById("noiseChallenger")) return;
+  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=String(txt);return e;};
+  const p=make("section","research");p.id="noiseChallenger";
+  const head=make("div","researchHead"),status=make("span","researchStatus","Awaiting local preflight");
+  head.append(make("h2","","QQQ / SQQQ · WF Edge + Regime"),status);
+  const meta=make("div","researchMeta","Frozen selective-entry challenger · December model trained on dates before 2026-12-01 · IEX · separate simulated account");
+  const lanes=make("div","researchGrid"),cards={};
+  for(const [sym,cls,desc] of [["QQQ","up","Bullish NOISE100 episode + predicted net > 0 + trend efficiency"],["SQQQ","down","Bearish NOISE100 episode + predicted net > 0 + trend efficiency"]]){
+    const c=make("div","researchLane "+cls),v=make("div","researchPick","Awaiting observation");
+    c.append(make("h3","",sym+" lane"),make("div","researchPick",desc),v);lanes.append(c);cards[sym]=v;
+  }
+  const stats=make("div","track"),values={};
+  for(const [key,label] of [["sessions","Finalized sessions"],["trades","Closed trades"],["win","Profitable trades"],["return","Realized return"]]){
+    const cell=make("div",""),v=make("b","","Pending");cell.append(make("span","",label),v);stats.append(cell);values[key]=v;
+  }
+  const wrap=make("div","historyWrap"),table=make("table","history"),thead=make("thead",""),tbody=make("tbody",""),tr=make("tr","");
+  ["Session","Status","Signals","Missed","Candidates","Approved","QQQ","SQQQ","Net return"].forEach(x=>tr.append(make("th","",x)));
+  thead.append(tr);table.append(thead,tbody);wrap.append(table);
+  const detail=make("div","researchNote","Historical (2022+): +0.49% annualized at 5 bps/side, −6.92% maximum drawdown; 2025+ +0.87%. Reused historical data; improvement not statistically established. Frozen model for the prospective pilot, no real orders.");
+  const observed=make("div","researchNote","");
+  p.append(head,meta,lanes,stats,wrap,observed,detail);anchor.after(p);
+  const pct=n=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(2)+"%":"Pending";
+  fetch("./research/noise-challenger.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Awaiting data");return r.json();}).then(d=>{
+    if(d.version!=="noise_challenger_dashboard_v001"||d.feed!=="iex"||!Array.isArray(d.sessions)||!d.lanes)throw Error("Invalid data");
+    if(!d.sessions.length)return;
+    const nowET=new Intl.DateTimeFormat("sv-SE",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(",","");
+    const stale=s=>s.status==="RUNNING"&&nowET>=s.date+" 16:10";
+    const label=s=>stale(s)?"INCOMPLETE / NOT FINALIZED":s.status.replaceAll("_"," ");
+    const last=d.sessions[d.sessions.length-1];
+    status.textContent="Paper observations · "+label(last);if(stale(last))status.style.color="var(--bad)";
+    meta.textContent="Through "+last.date+" · Published "+d.published_utc+" · Frozen cutoff "+d.model_cutoff+" · IEX";
+    values.sessions.textContent=d.sessions.filter(s=>s.status==="COMPLETE"||s.status==="COMPLETE_WITH_MISSES").length;
+    values.trades.textContent=d.trades;values.win.textContent=pct(d.win_pct);
+    values.return.textContent=d.sessions.some(s=>s.return_pct!==null)||d.trades>0?pct(d.realized_return_pct):"Pending";
+    observed.textContent="Recorded session-equity drawdown: "+(d.sessions.some(s=>s.return_pct!==null)||d.trades>0?pct(d.session_end_drawdown_pct):"Pending")+" · Quote-based simulation only; no real fills.";
+    for(const sym of ["QQQ","SQQQ"]){const l=d.lanes[sym];cards[sym].textContent=l.trades+" closed · "+pct(l.win_pct)+" profitable · "+pct(l.mean_trade_pct)+" mean trade · "+(Number.isFinite(l.mean_spread_bps)?l.mean_spread_bps.toFixed(2)+" bps mean round-trip spread":"spread pending");}
+    tbody.replaceChildren();
+    d.sessions.slice().reverse().forEach(s=>{const row=make("tr","");[s.date,label(s),s.signals,s.missed,s.candidates,s.approved,s.qqq_trades,s.sqqq_trades,pct(s.return_pct)].forEach(x=>row.append(make("td","",x)));tbody.append(row);});
+  }).catch(()=>{meta.textContent+=" · No published forward observations yet.";});
+})();
