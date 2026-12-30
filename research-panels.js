@@ -93,7 +93,8 @@
   ["Session","Status","Signals","Missed","QQQ trades","SQQQ trades","Net return"].forEach(s=>tr.append(make("th","",s)));
   thead.append(tr);table.append(thead,tbody);wrap.append(table);
   const note=make("div","researchNote","Historical combined annualized return: +6.11% at 2 bps/side, −2.83% at 5 bps/side (2,208 sessions). Forward results use observed bid/ask, not actual orders or guaranteed fills. Historical returns are not forward results.");
-  p.append(head,meta,lanes,stats,wrap,note);anchor.after(p);
+  const replayNote=make("div","researchNote","Dec 29 retrospective replay (78/78 IEX bars, 12/12 evaluations): all CASH, 0 qualifying QQQ or SQQQ entries. The scheduled run failed at startup; this reconstruction is not a forward result and is excluded from the forward track record.");
+  p.append(head,meta,lanes,stats,wrap,replayNote,note);anchor.after(p);
   const pct=n=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(2)+"%":"Pending";
   fetch("./research/noise-forward.json",{cache:"no-store"}).then(r=>{if(!r.ok) throw Error("No snapshot");return r.json();}).then(d=>{
     if(d.version!=="noise_forward_dashboard_v001" || d.feed!=="iex" || !Array.isArray(d.sessions) || !d.lanes) throw Error("Invalid snapshot");
