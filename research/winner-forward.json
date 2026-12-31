@@ -1,0 +1,51 @@
+{
+  "version": "RELATIVE_LOOSE_LIMIT_ONLY_FORWARD_V001",
+  "published_utc": "2026-12-31T23:16:55.033Z",
+  "sessions": [
+    {
+      "date": "2026-12-31",
+      "observed_marks": 390,
+      "expected_marks": 390,
+      "lanes": {
+        "RELATIVE_LOOSE": {
+          "status": "COMPLETE",
+          "signals": 0,
+          "intents": 0,
+          "trades": 0,
+          "rejected": 0,
+          "net_dollars": 0
+        },
+        "RELATIVE_LIMIT_ONLY": {
+          "status": "COMPLETE",
+          "signals": 0,
+          "intents": 0,
+          "trades": 0,
+          "rejected": 0,
+          "net_dollars": 0
+        }
+      }
+    }
+  ],
+  "lanes": {
+    "RELATIVE_LOOSE": {
+      "finalized": 1,
+      "trades": 0,
+      "win_pct": null,
+      "net_dollars": 0,
+      "return_pct": 0,
+      "max_closing_dd_pct": 0,
+      "spread_drag": 0,
+      "extra_drag": 0
+    },
+    "RELATIVE_LIMIT_ONLY": {
+      "finalized": 1,
+      "trades": 0,
+      "win_pct": null,
+      "net_dollars": 0,
+      "return_pct": 0,
+      "max_closing_dd_pct": 0,
+      "spread_drag": 0,
+      "extra_drag": 0
+    }
+  }
+}
