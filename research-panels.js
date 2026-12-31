@@ -158,3 +158,39 @@
     d.sessions.slice().reverse().forEach(s=>{const row=make("tr","");[s.date,label(s),s.signals,s.missed,s.candidates,s.approved,s.qqq_trades,s.sqqq_trades,pct(s.return_pct)].forEach(x=>row.append(make("td","",x)));tbody.append(row);});
   }).catch(()=>{meta.textContent+=" · No published forward observations yet.";});
 })();
+
+/* Frozen Winner Rider: independent quote-reconciled shadow lanes. */
+(() => {
+  "use strict";
+  const anchor=document.getElementById("noiseChallenger")||document.getElementById("noiseForward")||document.getElementById("catalystResearch");
+  if(!anchor||document.getElementById("winnerForward"))return;
+  const make=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=String(txt);return e;};
+  const p=make("section","research");p.id="winnerForward";
+  const head=make("div","researchHead"),status=make("span","researchStatus","Awaiting first session");
+  head.append(make("h2","","BearPath 15 · Winner Rider"),status);
+  const meta=make("div","researchMeta","Live IEX decisions · delayed SIP quote reconciliation after close · no broker orders");
+  const grid=make("div","researchGrid"),cards={};
+  const lanes=["RELATIVE_LOOSE","RELATIVE_LIMIT_ONLY"];
+  const names={"RELATIVE_LOOSE":"Relative + execution guard","RELATIVE_LIMIT_ONLY":"Relative + limit only"};
+  for(const lane of lanes){
+    const c=make("div","researchLane up"),v=make("div","researchPick","Awaiting data");
+    c.append(make("h3","",names[lane]),make("div","researchPick",lane==="RELATIVE_LOOSE"?"Fresh IEX quote, spread, deviation and displayed size gates":"1% entry price cap; comparison lane"),v);
+    grid.append(c);cards[lane]=v;
+  }
+  const wrap=make("div","historyWrap"),table=make("table","history"),thead=make("thead",""),tbody=make("tbody",""),tr=make("tr","");
+  ["Session","Lane","Status","Polls","Signals","Intents","Rejected","Trades","Net P&L"].forEach(x=>tr.append(make("th","",x)));
+  thead.append(tr);table.append(thead,tbody);wrap.append(table);
+  p.append(head,meta,grid,wrap,make("div","researchNote","Independent $1,500 reference accounts · fixed $500 positions, max two concurrent per lane · 25 bps/side extra above quoted spread · incomplete sessions excluded from P&L. Quote proxy, not actual broker fills."));anchor.after(p);
+  const pct=n=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(2)+"%":"Pending";
+  const usd=n=>Number.isFinite(n)?(n<0?"−":"+")+"$"+Math.abs(n).toFixed(2):"Pending";
+  fetch("./research/winner-forward.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Awaiting data");return r.json();}).then(d=>{
+    if(d.version!=="RELATIVE_LOOSE_LIMIT_ONLY_FORWARD_V001"||!Array.isArray(d.sessions)||!d.lanes)throw Error("Invalid data");
+    if(!d.sessions.length)return;
+    const last=d.sessions[d.sessions.length-1];
+    status.textContent=lanes.every(l=>last.lanes[l].status==="COMPLETE")?"Last session reconciled":"Incomplete / missing capture";
+    if(!lanes.every(l=>last.lanes[l].status==="COMPLETE"))status.style.color="var(--bad)";
+    meta.textContent+=" · Through "+last.date+" · Published "+d.published_utc;
+    for(const lane of lanes){const v=d.lanes[lane];cards[lane].textContent=v.finalized+" finalized · "+v.trades+" closed · "+pct(v.win_pct)+" profitable · "+usd(v.net_dollars)+" net · "+pct(v.return_pct)+" return · "+pct(v.max_closing_dd_pct)+" closing drawdown";}
+    d.sessions.slice().reverse().forEach(s=>lanes.forEach(l=>{const v=s.lanes[l],r=make("tr","");[s.date,names[l],v.status.replaceAll("_"," "),s.observed_marks+"/"+s.expected_marks,v.signals,v.intents,v.rejected,v.trades,usd(v.net_dollars)].forEach(x=>r.append(make("td","",x)));tbody.append(r);}));
+  }).catch(()=>{meta.textContent+=" · No published forward results yet.";});
+})();
