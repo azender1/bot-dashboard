@@ -1,7 +1,7 @@
 {
   "version": "noise_forward_dashboard_v001",
   "feed": "iex",
-  "published_utc": "2026-12-31T18:00:02+00:00",
+  "published_utc": "2026-12-31T18:30:02+00:00",
   "sessions": [
     {
       "date": "2026-12-29",
@@ -24,7 +24,7 @@
     {
       "date": "2026-12-31",
       "status": "RUNNING",
-      "signals": 7,
+      "signals": 8,
       "missed": 0,
       "qqq_trades": 0,
       "sqqq_trades": 0,
