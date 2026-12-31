@@ -1,7 +1,7 @@
 {
   "version": "noise_challenger_dashboard_v001",
   "feed": "iex",
-  "published_utc": "2026-12-31T20:32:02+00:00",
+  "published_utc": "2026-12-31T21:20:04+00:00",
   "sessions": [
     {
       "date": "2026-12-30",
@@ -16,14 +16,14 @@
     },
     {
       "date": "2026-12-31",
-      "status": "RUNNING",
+      "status": "COMPLETE",
       "signals": 12,
       "candidates": 1,
       "approved": 0,
       "missed": 0,
       "qqq_trades": 0,
       "sqqq_trades": 0,
-      "return_pct": null
+      "return_pct": 0.0
     }
   ],
   "trades": 0,
