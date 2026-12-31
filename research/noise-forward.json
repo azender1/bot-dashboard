@@ -1,7 +1,7 @@
 {
   "version": "noise_forward_dashboard_v001",
   "feed": "iex",
-  "published_utc": "2026-12-31T20:30:03+00:00",
+  "published_utc": "2026-12-31T20:35:02+00:00",
   "sessions": [
     {
       "date": "2026-12-29",
@@ -27,13 +27,13 @@
       "signals": 12,
       "missed": 0,
       "qqq_trades": 0,
-      "sqqq_trades": 0,
+      "sqqq_trades": 1,
       "return_pct": null
     }
   ],
-  "trades": 1,
-  "win_pct": 0.0,
-  "realized_return_pct": -0.23102310231023493,
+  "trades": 2,
+  "win_pct": 50.0,
+  "realized_return_pct": -0.19887585665284702,
   "lanes": {
     "QQQ": {
       "trades": 0,
@@ -42,10 +42,10 @@
       "mean_spread_bps": null
     },
     "SQQQ": {
-      "trades": 1,
-      "win_pct": 0.0,
-      "mean_trade_pct": -0.6930693069306926,
-      "mean_spread_bps": 3.721966280478828
+      "trades": 2,
+      "win_pct": 50.0,
+      "mean_trade_pct": -0.29820212567414583,
+      "mean_spread_bps": 3.672067683526681
     }
   }
 }
