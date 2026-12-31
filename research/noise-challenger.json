@@ -1,7 +1,7 @@
 {
   "version": "noise_challenger_dashboard_v001",
   "feed": "iex",
-  "published_utc": "2026-12-31T17:32:03+00:00",
+  "published_utc": "2026-12-31T18:02:03+00:00",
   "sessions": [
     {
       "date": "2026-12-30",
@@ -17,7 +17,7 @@
     {
       "date": "2026-12-31",
       "status": "RUNNING",
-      "signals": 6,
+      "signals": 7,
       "candidates": 1,
       "approved": 0,
       "missed": 0,
